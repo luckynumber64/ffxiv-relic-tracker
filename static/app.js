@@ -62,12 +62,20 @@ function selectedCards() {
   );
 }
 
+function isFirstNote(info) {
+  return info.note && (info.note.startsWith("初回") || info.note.startsWith("1本目"));
+}
+function hasFirstNotes(card) {
+  return card.stageInfo.some(isFirstNote);
+}
+
 function totalsHtml(card) {
   const currencies = new Map();
   const items = [];
   card.stageInfo.forEach((info, i) => {
     const done = i < card.stage;
-    if (info.cost) {
+    const freeFirst = !card.second && info.note === "1本目は無料";
+    if (info.cost && !freeFirst) {
       for (const part of info.cost.split(" / ")) {
         const m = part.match(/^(.+?)\s*(約)?([\d,]+)$/);
         if (m) {
@@ -80,10 +88,13 @@ function totalsHtml(card) {
         }
       }
     }
-    if (info.item) {
+    if (info.item && !freeFirst) {
       for (const part of info.item.split(" / ")) {
         items.push({ text: part.trim(), done, stage: i + 1 });
       }
+    }
+    if (!card.second && isFirstNote(info) && info.note !== "1本目は無料") {
+      items.push({ text: info.note, done, stage: i + 1 });
     }
   });
   const currencyChips = [...currencies.entries()]
@@ -101,7 +112,7 @@ function totalsHtml(card) {
     )
     .join("");
   return `<div class="totals">
-    <p class="totals-title">全工程の必要素材（1本分）</p>
+    <p class="totals-title">全工程の必要素材（${hasFirstNotes(card) ? (card.second ? "2本目以降" : "1本目・初回素材込み") : "1本分"}）</p>
     ${currencyChips ? `<p class="total-chips">${currencyChips}</p>` : ""}
     <ul class="total-items">${itemRows}</ul>
   </div>`;
@@ -138,7 +149,11 @@ function detailPanel(card) {
       }</p>
       <button class="replica-toggle${card.replica ? " on" : ""}">${
         card.replica ? "✓ レプリカ所持" : "レプリカ未所持"
-      }</button>
+      }</button>${
+        hasFirstNotes(card)
+          ? `<button class="second-toggle${card.second ? " on" : ""}">${card.second ? "⇄ 2本目以降（初回素材なし）" : "⇄ 1本目（初回素材あり）"}</button>`
+          : ""
+      }
       <div class="evolution">${card.stageWeapons
         .map(
           (w, i) =>
@@ -149,7 +164,7 @@ function detailPanel(card) {
         card.stage < card.stageCount
           ? `<p class="next-step">次：${card.stageInfo[card.stage].label}（IL${card.stageInfo[card.stage].ilvl || "-"}）${
               card.stageInfo[card.stage].cost || card.stageInfo[card.stage].item
-                ? ` ― ${[card.stageInfo[card.stage].cost, card.stageInfo[card.stage].item].filter(Boolean).join(" → ")}`
+                ? ` ― ${!card.second && card.stageInfo[card.stage].note === "1本目は無料" ? "無料（1本目）" : [card.stageInfo[card.stage].cost, card.stageInfo[card.stage].item].filter(Boolean).join(" → ")}${!card.second && isFirstNote(card.stageInfo[card.stage]) && card.stageInfo[card.stage].note !== "1本目は無料" ? `／${card.stageInfo[card.stage].note}` : ""}`
                 : ""
             }</p>`
           : `<div class="next-step-spacer"></div><div class="complete-stamp-wrap"><img class="complete-red-stamp" src="static/complete-red-stamp.png" alt="COMPLETED"></div>`
@@ -163,6 +178,12 @@ function detailPanel(card) {
     .addEventListener("click", () =>
       saveProgress(card, { replica: !card.replica })
     );
+  const secondBtn = section.querySelector(".second-toggle");
+  if (secondBtn) {
+    secondBtn.addEventListener("click", () =>
+      saveProgress(card, { second: !card.second })
+    );
+  }
 
   const rail = section.querySelector(".stage-rail");
   card.stageInfo.forEach((info, i) => {
@@ -172,10 +193,15 @@ function detailPanel(card) {
       "stage-btn" +
       (n <= card.stage ? " filled" : "") +
       (n === card.stage ? " current" : "");
-    const req =
-      info.cost || info.item
-        ? `${info.cost || ""}${info.cost && info.item ? " → " : ""}${info.item || ""}`
-        : info.note || "";
+    const freeFirst = !card.second && info.note === "1本目は無料";
+    const req = freeFirst
+      ? "無料（1本目）"
+      : (info.cost || info.item
+          ? `${info.cost || ""}${info.cost && info.item ? " → " : ""}${info.item || ""}`
+          : info.note || "") +
+        (!card.second && isFirstNote(info) && info.note !== "1本目は無料"
+          ? `／${info.note}`
+          : "");
     const weapon = card.stageWeapons[i];
     btn.innerHTML =
       `<span class="stage-btn-label">${n}. ${info.label}${info.ilvl ? `（IL${info.ilvl}）` : ""}</span>` +
@@ -209,8 +235,8 @@ function loadStoredProgress() {
 function storeProgress() {
   const out = {};
   for (const card of Object.values(cardsData)) {
-    if (card.stage > 0 || card.replica) {
-      out[`${card.series}:${card.job}`] = { stage: card.stage, replica: card.replica };
+    if (card.stage > 0 || card.replica || card.second) {
+      out[`${card.series}:${card.job}`] = { stage: card.stage, replica: card.replica, second: Boolean(card.second) };
     }
   }
   localStorage.setItem(STORAGE_KEY, JSON.stringify(out));
@@ -237,6 +263,7 @@ async function saveProgress(card, changes) {
     card.stage = Math.max(0, Math.min(card.stageCount, changes.stage));
   }
   if (changes.replica !== undefined) card.replica = changes.replica;
+  if (changes.second !== undefined) card.second = changes.second;
   storeProgress();
   renderDetails();
   renderMatrixCell(card);
@@ -326,6 +353,7 @@ document
     if (!card) continue;
     card.stage = Math.max(0, Math.min(card.stageCount, value.stage || 0));
     card.replica = Boolean(value.replica);
+    card.second = Boolean(value.second);
     renderMatrixCell(card);
   }
   refreshSummary();
