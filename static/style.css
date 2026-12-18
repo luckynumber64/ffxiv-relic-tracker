@@ -397,7 +397,7 @@ footer { text-align: center; color: var(--muted); margin-top: 24px; font-size: 1
 .detail-body { position:relative; isolation:isolate; }
 .detail-body > *:not(.complete-stamp-wrap) { position:relative; z-index:1; }
 .complete-stamp-wrap { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; z-index:0; }
-.complete-red-stamp { width:min(340px, 90%); height:auto; opacity:0.22; transform:rotate(-10deg); }
+.complete-red-stamp { width:min(430px, 96%); height:auto; opacity:0.22; transform:rotate(0deg); }
 
 .detail-body h2, .detail-body .weapon-name, .detail-body .stage-label,
 .detail-body .totals-title, .detail-body .total-items li {
