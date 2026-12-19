@@ -140,17 +140,6 @@ main { max-width: 1200px; margin: 0 auto; }
   background: rgba(255,255,255,0.65);
   mix-blend-mode: multiply;
 }
-.matrix-cell .sparkle {
-  position: absolute;
-  color: #f2b705;
-  line-height: 1;
-  pointer-events: none;
-  animation: twinkle 1.6s ease-in-out infinite alternate;
-}
-@keyframes twinkle {
-  from { opacity: 0.1; transform: scale(0.6) rotate(0deg); }
-  to { opacity: 1; transform: scale(1.15) rotate(25deg); }
-}
 .matrix-stage { font-size: 11px; font-weight: bold; color: #8a6d00; }
 .matrix-dot { color: #c3cad4; }
 .matrix-none { background: #eef1f5; cursor: default; }

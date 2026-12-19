@@ -13,19 +13,6 @@ function statusOf(card) {
       : "none";
 }
 
-function addSparkles(cell) {
-  for (let i = 0; i < 4; i++) {
-    const s = document.createElement("span");
-    s.className = "sparkle";
-    s.textContent = "✦";
-    s.style.left = `${4 + Math.random() * 78}%`;
-    s.style.top = `${2 + Math.random() * 78}%`;
-    s.style.fontSize = `${8 + Math.random() * 9}px`;
-    s.style.animationDelay = `${Math.random() * 1.6}s`;
-    s.style.animationDuration = `${1.1 + Math.random() * 1.2}s`;
-    cell.appendChild(s);
-  }
-}
 
 function renderMatrixCell(card) {
   const cell = document.querySelector(
@@ -41,7 +28,6 @@ function renderMatrixCell(card) {
       : status === "started"
         ? `<span class="matrix-stage">${card.stage}/${card.stageCount}</span>`
         : `<span class="matrix-dot">・</span>`;
-  if (status === "complete") addSparkles(cell);
 }
 
 const JOB_ORDER = ["PLD","WAR","DRK","GNB","WHM","SCH","AST","SGE","MNK","DRG","NIN","SAM","RPR","VPR","BRD","MCH","DNC","BLM","SMN","RDM","PCT"];
@@ -340,10 +326,6 @@ for (const cell of document.querySelectorAll(".matrix-cell[data-job]")) {
     detailsEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
   });
 }
-
-document
-  .querySelectorAll(".matrix-cell.status-complete")
-  .forEach(addSparkles);
 
 // 起動時: ブラウザ保存の進捗を反映
 (function initFromStorage() {
