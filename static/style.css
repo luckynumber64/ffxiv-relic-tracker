@@ -51,7 +51,7 @@ h1 { margin-bottom: 4px; }
 .shown-count { color: var(--muted); font-size: 9px; margin: 8px 0 0; }
 
 /* 拡張×ジョブ マトリクス */
-.matrix-wrap { overflow-x: auto; margin-top: 12px; }
+.matrix-wrap { overflow: hidden; margin-top: 12px; }
 .matrix { border-collapse: collapse; background: #ffffff; table-layout: fixed; width: 100%; }
 .matrix th:first-child, .matrix td:first-child { width: 96px; }
 .matrix th, .matrix td {
@@ -71,7 +71,7 @@ h1 { margin-bottom: 4px; }
   text-align: left;
 }
 .matrix-count { color: var(--muted); font-size: 11px; margin-left: 6px; font-weight: normal; }
-.matrix-cell { cursor: pointer; }
+.matrix-cell { cursor: pointer; position: relative; overflow: hidden; }
 .matrix-cell:hover { outline: 2px solid #374151; outline-offset: -2px; }
 .matrix-cell img { width: 42px; height: 42px; object-fit: contain; display: block; margin: 0 auto; }
 .matrix-cell.selected { outline: 3px solid #374151; outline-offset: -3px; }
